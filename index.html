@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CMI Reimburse">
+<title>CMI Reimbursement</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--text:#000;--t2:#3c3c4399;--t3:#3c3c434d;--ac:#007aff;--ok:#34c759;--wn:#ff9500;--dn:#ff3b30;--sep:#c6c6c8;--r:10px;--rl:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--t2:#ebebf599;--t3:#ebebf54d;--sep:#38383a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);overscroll-behavior-y:none}
+body{padding-bottom:90px}
+.hid{display:none!important}
+.v{display:none;padding:16px;max-width:600px;margin:0 auto}
+.v.act{display:block}
+h1{font-size:28px;font-weight:700;margin:8px 0 16px;letter-spacing:-0.5px}
+.c{background:var(--card);border-radius:var(--rl);padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.ct{font-size:16px;font-weight:600;margin-bottom:4px}
+.cm{font-size:13px;color:var(--t2)}
+.cr{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.bdg{display:inline-block;padding:4px 10px;border-radius:100px;font-size:12px;font-weight:600}
+.bdg-d{background:var(--t3);color:var(--text)}
+.bdg-b{background:#007aff1a;color:var(--ac)}
+.bdg-f{background:#ff95001a;color:var(--wn)}
+.bdg-l{background:#ff3b301a;color:var(--dn)}
+.bdg-r{background:#34c7591a;color:var(--ok)}
+.bdg-fl{background:var(--t3);color:var(--t2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:var(--r);border:none;font-size:16px;font-weight:600;cursor:pointer;width:100%;margin-top:10px}
+.btn-p{background:var(--ac);color:#fff}
+.btn-s{background:var(--t3);color:var(--ac)}
+.btn-sm{padding:8px 14px;font-size:14px;width:auto;margin-top:0}
+.fg{margin-bottom:16px}
+label{display:block;font-size:14px;font-weight:500;color:var(--t2);margin-bottom:6px}
+input,textarea,select{width:100%;padding:12px 14px;border-radius:var(--r);border:1px solid var(--sep);background:var(--card);color:var(--text);font-size:16px;-webkit-appearance:none}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac)}
+textarea{min-height:80px;resize:vertical}
+.cam{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:40px 20px;border:2px dashed var(--sep);border-radius:var(--rl);background:var(--card);color:var(--ac);font-size:16px;font-weight:600;cursor:pointer;margin-bottom:16px}
+.cam:active{background:var(--bg)}
+.pp{width:100%;border-radius:var(--r);margin-bottom:12px;max-height:300px;object-fit:cover}
+.es{text-align:center;padding:60px 20px;color:var(--t2)}
+.bn{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-top:1px solid var(--sep);display:flex;justify-content:space-around;padding:8px 0 24px;z-index:100}
+@media(prefers-color-scheme:dark){.bn{background:rgba(28,28,30,0.85)}}
+.ni{flex:1;text-align:center;padding:4px;cursor:pointer;color:var(--t2);font-size:11px;font-weight:500}
+.ni.act{color:var(--ac)}
+.ni svg{display:block;margin:0 auto 4px}
+.sb{padding:12px 16px;border-radius:var(--r);margin-bottom:16px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+.sb-r{background:#34c7591a;color:var(--ok)}
+.sb-b{background:#ff95001a;color:var(--wn)}
+.sb-n{background:var(--t3);color:var(--t2)}
+.eo{background:var(--card);border-radius:var(--r);padding:16px;font-size:14px;white-space:pre-wrap;line-height:1.6;border:1px solid var(--sep);margin-top:10px}
+.cb{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--sep)}
+.cb:last-child{border-bottom:none}
+.cb input{width:22px;height:22px;accent-color:var(--ac)}
+.tr{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:8px 0;user-select:none}
+.tr:hover{color:var(--text)}
+.ch{transition:transform .2s ease}
+.ch.o{transform:rotate(180deg)}
+.co{overflow:hidden;transition:max-height .3s ease}
+.fn{font-family:monospace;font-size:12px;background:var(--t3);padding:2px 6px;border-radius:4px}
+.pt{background:#fff;color:#000;padding:40px;max-width:800px;margin:0 auto;font-family:"Times New Roman",serif}
+.pt h2{text-align:center;font-size:18px;font-weight:bold;margin-bottom:30px;text-transform:uppercase;letter-spacing:1px}
+.pr{display:flex;margin-bottom:16px;font-size:14px}
+.pl{font-weight:bold;min-width:180px}
+.pv{flex:1;border-bottom:1px solid #000;padding-bottom:2px;min-height:20px}
+.pf{width:100%;margin-bottom:16px}
+.pf .pl{margin-bottom:4px}
+.pf .pv{border-bottom:1px solid #000;min-height:60px;padding:4px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.sx{border-top:1px solid #000;padding-top:8px;font-size:12px}
+.sl{border-bottom:1px solid #000;height:30px;margin-bottom:4px;position:relative}
+.em{position:absolute;right:0;top:4px;font-size:11px;font-style:italic;color:#333}
+@media print{body *{visibility:hidden}#pv,#pv *{visibility:visible}#pv{position:absolute;left:0;top:0;width:100%}.np{display:none!important}}
+</style>
+</head>
+<body>
+
+<div id="vd" class="v act"><h1>Reimbursements</h1><div id="dl"></div></div>
+<div id="vn" class="v"><h1>New Expense</h1><div class="c">
+<input type="file" id="ci" accept="image/*" capture="environment" style="display:none">
+<div class="cam" onclick="document.getElementById('ci').click()">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Tap to capture invoice</div>
+<img id="pp" class="pp hid">
+<div class="fg"><label>Invoice #</label><input id="f1" placeholder="5156"></div>
+<div class="fg"><label>Date</label><input type="date" id="f2"></div>
+<div class="fg"><label>Amount (PHP)</label><input type="number" id="f3" placeholder="1490" min="0" step="0.01"></div>
+<div class="fg"><label>Vendor</label><input id="f4" placeholder="Robinsons Land"></div>
+<div class="fg"><label>Justification</label><textarea id="f5" placeholder="Project proposal..."></textarea></div>
+<div class="fg"><label>External attendees</label><textarea id="f6" placeholder="Polaris: Derick Broas"></textarea></div>
+<div class="fg"><label>CMI attendees</label><textarea id="f7" placeholder="Ronald Acedillo, Arjun Enguerra"></textarea></div>
+<div class="fg"><label>Project name</label><input id="f8" placeholder="The Jewel Project"></div>
+<div class="fg"><label>Type</label><input id="f9" placeholder="Meals"></div>
+<button class="btn btn-p" onclick="se()">Save reimbursement</button>
+</div></div>
+
+<div id="ve" class="v"><h1>Email</h1><div class="c">
+<div class="fg"><label>To</label><input id="er" value="Sir Joe"></div>
+<h2 style="font-size:16px;margin-top:16px">Select invoices</h2><div id="el"></div>
+<button class="btn btn-p" onclick="ge()">Generate BU Head email</button>
+<div id="bo" class="hid"><div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px">BU Head email</h2><button class="btn btn-sm btn-s" onclick="cp('bt')">Copy</button></div><div id="bt" class="eo"></div></div>
+</div><div class="c" style="margin-top:12px"><h2 style="font-size:16px;margin-top:0">Finance Head follow-up</h2><p style="font-size:13px;color:var(--t2);margin-top:4px">Select one invoice > ₱3k</p><div id="fl"></div>
+<button class="btn btn-p" onclick="gf()">Generate Finance Head email</button>
+<div id="fo" class="hid"><div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px">Finance Head email</h2><button class="btn btn-sm btn-s" onclick="cp('ft')">Copy</button></div><div id="ft" class="eo"></div></div>
+</div></div>
+
+<div id="vp" class="v"><h1>PDF / Template</h1><div class="c">
+<div class="fg"><label>Select reimbursement</label><select id="ps" onchange="lp()"><option value="">-- Choose --</option></select></div>
+<div id="pf" class="hid">
+<div style="padding:12px;border-radius:10px;background:var(--card);margin-bottom:10px;font-size:14px;border-left:3px solid var(--ac)">
+<strong>BU Head line:</strong> Check after email approval arrives
+<div class="cb" style="border:none;padding:8px 0"><input type="checkbox" id="pb" onchange="up()"><label style="margin:0;color:var(--text)">Mark "with Email Approval"</label></div>
+</div>
+<div id="pfs" style="padding:12px;border-radius:10px;background:var(--card);margin-bottom:10px;font-size:14px;border-left:3px solid var(--sep);opacity:0.45">
+<strong>Finance Head line:</strong> Only for amounts > ₱3k
+<div class="cb" style="border:none;padding:8px 0"><input type="checkbox" id="pfn" onchange="up()"><label style="margin:0;color:var(--text)">Mark "with Email Approval"</label></div>
+</div>
+<div id="pls" style="padding:12px;border-radius:10px;background:var(--card);margin-bottom:10px;font-size:14px;border-left:3px solid var(--sep);opacity:0.45">
+<strong>BPO Legal:</strong> Approved via portal. No mark needed.
+</div>
+<button class="btn btn-p" onclick="pt()">Print / Save as PDF</button>
+<p style="font-size:13px;color:var(--t2);margin-top:8px">Opens iOS share sheet. Choose "Save to Files" or "Print → Save as PDF".</p>
+</div></div></div>
+
+<div id="pv" class="hid"><div class="pt">
+<h2>Request for Representation</h2>
+<div class="pr"><div style="flex:1;display:flex"><span class="pl">Name :</span><span class="pv" id="pn">Ronald E. Acedillo</span></div><div style="flex:1;display:flex;padding-left:20px"><span class="pl">Position :</span><span class="pv" id="px">Manager - Commercial Applied</span></div></div>
+<div class="pr"><span class="pl">Company Name :</span><span class="pv" id="pc"></span></div>
+<div class="pr"><span class="pl">Project Name :</span><span class="pv" id="pj"></span></div>
+<div class="pr"><span class="pl">Project Value :</span><span class="pv" id="pv2"></span></div>
+<div class="pf"><div class="pl">Type of Representation :</div><div class="pv" id="pt2" style="min-height:30px"></div></div>
+<div class="pr"><span class="pl">Estimated Amount :</span><span class="pv" id="pa"></span></div>
+<div class="pf"><div class="pl">Justification :</div><div class="pv" id="pj2" style="min-height:80px"></div></div>
+<div class="pr"><div style="flex:1;display:flex"><span class="pl">Requested By :</span><span class="pv" id="pr2">Ronald Acedillo</span></div><div style="flex:1;display:flex;padding-left:20px"><span class="pl">Date:</span><span class="pv" id="pd"></span></div></div>
+<div style="margin-top:40px"><div class="pl" style="margin-bottom:16px">Approved By :</div>
+<div class="sg"><div><div class="sl"><span id="pm1" class="em hid">with Email Approval</span></div><div class="sx">(Amount 1k-3k)<br>BU Head / DFD</div></div>
+<div><div class="sl"><span id="pm2" class="em hid">with Email Approval</span></div><div class="sx">(above 3k)<br>Finance Head</div></div></div>
+<div style="margin-top:20px"><div class="sl" style="max-width:50%"></div><div class="sx">(above 5k) BPO Legal — approved via portal</div></div>
+</div></div></div>
+
+<div class="bn np">
+<div class="ni act" onclick="sv('d')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</div>
+<div class="ni" onclick="sv('n')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>New</div>
+<div class="ni" onclick="sv('e')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email</div>
+<div class="ni" onclick="sv('p')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>PDF</div>
+</div>
+
+<script>
+const SK='cmi_r_v2';let R=[],CP=null;
+function ld(){const r=localStorage.getItem(SK);if(r)R=JSON.parse(r)}
+function sd(){localStorage.setItem(SK,JSON.stringify(R))}
+function gid(){return'r_'+Date.now().toString(36)+'_'+Math.random().toString(36).substr(2,5)}
+function fp(n){return'₱'+parseFloat(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function ts(){return new Date().toISOString().split('T')[0]}
+function gs(r){const a=parseFloat(r.amount)||0;if(r.filed)return{lb:'Filed',cl:'bdg-fl'};if(a<1000)return{lb:'Ready',cl:'bdg-r'};if(a>5000){if(r.bu&&r.fn&&r.lg)return{lb:'Ready',cl:'bdg-r'};if(r.bu&&r.fn)return{lb:'Pending Legal',cl:'bdg-l'};if(r.bu)return{lb:'Pending Finance',cl:'bdg-f'};return{lb:'Pending BU',cl:'bdg-b'}}if(a>3000){if(r.bu&&r.fn)return{lb:'Ready',cl:'bdg-r'};if(r.bu)return{lb:'Pending Finance',cl:'bdg-f'};return{lb:'Pending BU',cl:'bdg-b'}}if(r.bu)return{lb:'Ready',cl:'bdg-r'};return{lb:'Pending BU',cl:'bdg-b'}}
+function sv(n){document.querySelectorAll('.v').forEach(v=>v.classList.remove('act'));document.querySelectorAll('.ni').forEach(n=>n.classList.remove('act'));document.getElementById('v'+n).classList.add('act');const i=['d','n','e','p'].indexOf(n);document.querySelectorAll('.ni')[i].classList.add('act');if(n==='d')rd();if(n==='e')re();if(n==='p')rp()}
+function rd(){const c=document.getElementById('dl');if(!R.length){c.innerHTML='<div class="es"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><div style="font-size:17px;font-weight:600;margin-bottom:6px">No reimbursements yet</div><div style="font-size:14px">Tap New to capture your first invoice.</div></div>';return}const S=[...R].sort((a,b)=>{const sa=gs(a).lb==='Filed'?2:0,sb=gs(b).lb==='Filed'?2:0;if(sa!==sb)return sa-sb;return new Date(b.date)-new Date(a.date)});c.innerHTML=S.map(r=>{const s=gs(r),a=parseFloat(r.amount)||0;return`<div class="c" onclick="od('${r.id}')"><div class="ct">Invoice ${r.num||'—'}</div><div class="cm">${r.vendor||''} · ${r.date||''}</div><div class="cr"><span style="font-variant-numeric:tabular-nums;font-weight:600">${fp(a)}</span><span class="bdg ${s.cl}">${s.lb}</span></div></div>`}).join('')}
+function od(id){const r=R.find(x=>x.id===id);if(!r)return;const s=gs(r),a=parseFloat(r.amount)||0;let act='';if(!r.bu&&a>=1000)act+=`<button class="btn btn-sm btn-s" onclick="ta('${id}','bu',true);rd()" style="margin-right:8px">Mark BU approved</button>`;if(r.bu&&!r.fn&&a>3000)act+=`<button class="btn btn-sm btn-s" onclick="ta('${id}','fn',true);rd()" style="margin-right:8px">Mark Finance approved</button>`;if(r.bu&&r.fn&&!r.lg&&a>5000)act+=`<button class="btn btn-sm btn-s" onclick="ta('${id}','lg',true);rd()" style="margin-right:8px">Mark Legal done</button>`;if(!r.filed)act+=`<button class="btn btn-sm btn-p" onclick="ta('${id}','filed',true);rd()" style="margin-right:8px">Mark filed</button>`;if(r.filed)act+=`<button class="btn btn-sm btn-s" onclick="ta('${id}','filed',false);rd()">Un-file</button>`;document.getElementById('dl').innerHTML=`<div class="c"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><div class="ct">Invoice ${r.num||'—'}</div><div class="cm">${r.vendor||''} · ${r.date||''}</div></div><span class="bdg ${s.cl}">${s.lb}</span></div><div style="font-size:24px;font-weight:700;margin-bottom:12px">${fp(a)}</div>${r.photo?`<img src="${r.photo}" style="width:100%;border-radius:10px;margin-bottom:12px;max-height:300px;object-fit:cover">`:''}<div style="font-size:14px;line-height:1.6;color:var(--t2)"><div><strong>Justification:</strong> ${r.just||'—'}</div><div><strong>Project:</strong> ${r.project||'—'}</div><div><strong>Type:</strong> ${r.type||'—'}</div></div><div style="margin-top:12px">${act}</div><button class="btn btn-sm btn-s" onclick="rd()" style="margin-top:8px">← Back</button></div>`}
+function ta(id,f,v){const r=R.find(x=>x.id===id);if(r){r[f]=v;sd()}}
+
+function se(){const r={id:gid(),num:document.getElementById('f1').value,date:document.getElementById('f2').value,amount:document.getElementById('f3').value,vendor:document.getElementById('f4').value,just:document.getElementById('f5').value,ext:document.getElementById('f6').value,cmi:document.getElementById('f7').value,project:document.getElementById('f8').value,type:document.getElementById('f9').value,photo:CP,bu:false,fn:false,lg:false,filed:false};if(!r.num||!r.amount){alert('Enter invoice number and amount');return}R.push(r);sd();['f1','f3','f4','f5','f6','f7','f8','f9'].forEach(id=>document.getElementById(id).value='');document.getElementById('pp').classList.add('hid');CP=null;document.getElementById('f2').value=ts();sv('d')}
+
+document.getElementById('ci').addEventListener('change',function(e){const f=e.target.files[0];if(!f)return;const R2=new FileReader();R2.onload=function(ev){const i=new Image();i.onload=function(){const c=document.createElement('canvas'),m=1600,s=Math.min(1,m/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);CP=c.toDataURL('image/jpeg',0.85);document.getElementById('pp').src=CP;document.getElementById('pp').classList.remove('hid')};i.src=ev.target.result};R2.readAsDataURL(f)});
+document.getElementById('f2').value=ts();
+
+function re(){const p=R.filter(r=>!r.filed);const e1=document.getElementById('el'),e2=document.getElementById('fl');if(!p.length){e1.innerHTML='<div style="color:var(--t2);font-size:14px">No pending reimbursements.</div>';e2.innerHTML='<div style="color:var(--t2);font-size:14px">No pending reimbursements.</div>';return}e1.innerHTML=p.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;border:1px solid var(--sep);margin-bottom:8px;background:var(--card)"><input type="checkbox" id="eb_${r.id}" data-id="${r.id}"><div style="flex:1"><div style="font-weight:600">Invoice ${r.num}</div><div style="font-size:13px;color:var(--t2)">${r.vendor} · ${fp(r.amount)}</div></div></div>`).join('');const h=p.filter(r=>parseFloat(r.amount)>3000&&r.bu&&!r.fn);e2.innerHTML=h.length?h.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;border:1px solid var(--sep);margin-bottom:8px;background:var(--card)"><input type="radio" name="fs" id="ef_${r.id}" data-id="${r.id}"><div style="flex:1"><div style="font-weight:600">Invoice ${r.num}</div><div style="font-size:13px;color:var(--t2)">${r.vendor} · ${fp(r.amount)}</div></div></div>`).join(''):'<div style="color:var(--t2);font-size:14px">No reimbursements waiting for Finance Head.</div>'}
+function ge(){const t=document.getElementById('er').value||'[Name]';const c=Array.from(document.querySelectorAll('#el input:checked')).map(cb=>R.find(r=>r.id===cb.dataset.id)).filter(Boolean);if(!c.length){alert('Select at least one invoice');return}let b='Dear '+t+',\n\nI would like to ask for your approval for my reimbursement with the following Invoice Details:\n\n';c.forEach(r=>{b+='Invoice '+r.num+'\n';b+='Date: '+(r.date?new Date(r.date+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'')+'\n';b+='Amount: '+fp(r.amount)+'\n';b+='Justification: '+(r.just||'')+'\n';if(r.ext)b+=r.ext+'\n';if(r.cmi)b+='CMI: '+r.cmi+'\n';b+='\n'});b+='Thanks,\nRonald Acedillo';document.getElementById('bt').textContent=b;document.getElementById('bo').classList.remove('hid')}
+function gf(){const s=document.querySelector('#fl input[name="fs"]:checked');if(!s){alert('Select one invoice');return}const r=R.find(x=>x.id===s.dataset.id);if(!r)return;const b='Dear [Finance Head name],\n\nThe HVAC Director (BU Head / DFD) has approved the attached Representation request (see email thread below).\n\nInvoice '+r.num+'\nAmount: '+fp(r.amount)+'\nDate: '+(r.date?new Date(r.date+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'')+'\nJustification: '+(r.just||'')+'\nHVAC Director Approval: [Attach screenshot or forward prior email]\n\nPlease reply to this email with your approval for the above amount.\n\nThanks,\nRonald Acedillo';document.getElementById('ft').textContent=b;document.getElementById('fo').classList.remove('hid')}
+function cp(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>alert('Copied'))}
+
+function rp(){const s=document.getElementById('ps');const p=R.filter(r=>!r.filed);s.innerHTML='<option value="">-- Choose --</option>'+p.map(r=>`<option value="${r.id}">Invoice ${r.num} — ${fp(r.amount)}</option>`).join('');document.getElementById('pf').classList.add('hid')}
+let CPI=null;
+function lp(){const id=document.getElementById('ps').value;if(!id){document.getElementById('pf').classList.add('hid');return}CPI=id;const r=R.find(x=>x.id===id);if(!r)return;const a=parseFloat(r.amount)||0;document.getElementById('pb').checked=r.bu||false;document.getElementById('pfn').checked=r.fn||false;document.getElementById('pfs').style.opacity=a>3000?'1':'0.45';document.getElementById('pls').style.opacity=a>5000?'1':'0.45';document.getElementById('pf').classList.remove('hid');up()}
+function up(){if(!CPI)return;const r=R.find(x=>x.id===CPI);if(!r)return;document.getElementById('pc').textContent=r.vendor||'';document.getElementById('pj').textContent=r.project||'';document.getElementById('pv2').textContent=r.projVal||'';document.getElementById('pt2').textContent=r.type||'';document.getElementById('pa').textContent=fp(r.amount);document.getElementById('pj2').textContent=r.just||'';document.getElementById('pd').textContent=r.date?new Date(r.date+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';document.getElementById('pm1').classList.toggle('hid',!document.getElementById('pb').checked);document.getElementById('pm2').classList.toggle('hid',!document.getElementById('pfn').checked)}
+function pt(){if(!CPI)return;const r=R.find(x=>x.id===CPI);if(!r)return;r.bu=document.getElementById('pb').checked;r.fn=document.getElementById('pfn').checked;sd();document.getElementById('pv').classList.remove('hid');setTimeout(()=>window.print(),300);setTimeout(()=>document.getElementById('pv').classList.add('hid'),1000)}
+
+ld();rd();
+</script>
+</body>
+</html>
