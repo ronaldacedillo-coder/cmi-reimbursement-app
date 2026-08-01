@@ -73,17 +73,27 @@ textarea{min-height:80px;resize:vertical}
 .sl{border-bottom:1px solid #000;height:30px;margin-bottom:4px;position:relative}
 .em{position:absolute;right:0;top:4px;font-size:11px;font-style:italic;color:#333}
 @media print{body *{visibility:hidden}#pv,#pv *{visibility:visible}#pv{position:absolute;left:0;top:0;width:100%}.np{display:none!important}}
+.ptr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 0;background:var(--bg);color:var(--t2);font-size:13px;font-weight:500;transform:translateY(-60px);transition:transform .25s ease;z-index:200}
+.ptr.pulling{transition:none}
+.ptr-ic{width:18px;height:18px;transition:transform .2s ease}
+.ptr.ready .ptr-ic{transform:rotate(180deg)}
+.ptr.loading .ptr-ic{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
+
+<div id="ptr" class="ptr np"><svg class="ptr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg><span class="ptr-label">Pull to refresh</span></div>
 
 <div id="vd" class="v act"><div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0">Reimbursements</h1><div style="display:flex;gap:8px"><button class="btn btn-sm btn-s" onclick="exp()">Export</button><button class="btn btn-sm btn-s" onclick="document.getElementById('imp').click()">Import</button></div></div>
 <input type="file" id="imp" accept="application/json" style="display:none">
 <div id="dl"></div></div>
 <div id="vn" class="v"><h1>New Expense</h1><div class="c">
 <input type="file" id="ci" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="ci2" accept="image/*" style="display:none">
 <div class="cam" onclick="document.getElementById('ci').click()">
 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Tap to capture invoice</div>
+<button type="button" class="btn btn-s" onclick="document.getElementById('ci2').click()" style="margin-bottom:16px;margin-top:-8px">Choose from Photos</button>
 <img id="pp" class="pp hid">
 <div class="fg"><label>Invoice #</label><input id="f1" placeholder="5156"></div>
 <div class="fg"><label>Date</label><input type="date" id="f2"></div>
@@ -165,7 +175,9 @@ function ta(id,f,v){const r=R.find(x=>x.id===id);if(r){r[f]=v;sd()}}
 
 function se(){const r={id:gid(),num:document.getElementById('f1').value,date:document.getElementById('f2').value,amount:document.getElementById('f3').value,vendor:document.getElementById('f4').value,just:document.getElementById('f5').value,ext:document.getElementById('f6').value,cmi:document.getElementById('f7').value,project:document.getElementById('f8').value,projVal:document.getElementById('f10').value,type:document.getElementById('f9').value,photo:CP,bu:false,fn:false,lg:false,filed:false};if(!r.num||!r.amount){alert('Enter invoice number and amount');return}R.push(r);sd();['f1','f3','f4','f5','f6','f7','f8','f9','f10'].forEach(id=>document.getElementById(id).value='');document.getElementById('pp').classList.add('hid');document.getElementById('pp').src='';CP=null;document.getElementById('f2').value=ts();sv('d')}
 
-document.getElementById('ci').addEventListener('change',function(e){const f=e.target.files[0];if(!f)return;const R2=new FileReader();R2.onload=function(ev){const i=new Image();i.onload=function(){const c=document.createElement('canvas'),m=1600,s=Math.min(1,m/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);CP=c.toDataURL('image/jpeg',0.85);document.getElementById('pp').src=CP;document.getElementById('pp').classList.remove('hid')};i.src=ev.target.result};R2.readAsDataURL(f)});
+function handlePhoto(f){if(!f)return;const R2=new FileReader();R2.onload=function(ev){const i=new Image();i.onload=function(){const c=document.createElement('canvas'),m=1600,s=Math.min(1,m/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);CP=c.toDataURL('image/jpeg',0.85);document.getElementById('pp').src=CP;document.getElementById('pp').classList.remove('hid')};i.src=ev.target.result};R2.readAsDataURL(f)}
+document.getElementById('ci').addEventListener('change',function(e){handlePhoto(e.target.files[0]);e.target.value=''});
+document.getElementById('ci2').addEventListener('change',function(e){handlePhoto(e.target.files[0]);e.target.value=''});
 document.getElementById('f2').value=ts();
 
 function re(){const p=R.filter(r=>!r.filed);const e1=document.getElementById('el'),e2=document.getElementById('fl');if(!p.length){e1.innerHTML='<div style="color:var(--t2);font-size:14px">No pending reimbursements.</div>';e2.innerHTML='<div style="color:var(--t2);font-size:14px">No pending reimbursements.</div>';return}e1.innerHTML=p.map(r=>{const needsBu=(parseFloat(r.amount)||0)>=1000&&!r.bu;return `<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;border:1px solid var(--sep);margin-bottom:8px;background:var(--card)"><input type="checkbox" id="eb_${r.id}" data-id="${r.id}"${needsBu?' checked':''}><div style="flex:1"><div style="font-weight:600">Invoice ${esc(r.num)}</div><div style="font-size:13px;color:var(--t2)">${esc(r.vendor)} · ${fp(r.amount)}${needsBu?'':' · no approval needed'}</div></div></div>`}).join('');const h=p.filter(r=>parseFloat(r.amount)>3000&&r.bu&&!r.fn);e2.innerHTML=h.length?h.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;border:1px solid var(--sep);margin-bottom:8px;background:var(--card)"><input type="radio" name="fs" id="ef_${r.id}" data-id="${r.id}"><div style="flex:1"><div style="font-weight:600">Invoice ${esc(r.num)}</div><div style="font-size:13px;color:var(--t2)">${esc(r.vendor)} · ${fp(r.amount)}</div></div></div>`).join(''):'<div style="color:var(--t2);font-size:14px">No reimbursements waiting for Finance Head.</div>'}
@@ -183,6 +195,14 @@ window.addEventListener('afterprint',cpv);
 
 function exp(){const blob=new Blob([JSON.stringify(R,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cmi_reimbursements_'+ts()+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),1000)}
 document.getElementById('imp').addEventListener('change',function(e){const f=e.target.files[0];if(!f)return;const rd2=new FileReader();rd2.onload=function(ev){let data;try{data=JSON.parse(ev.target.result)}catch(err){alert('Invalid backup file');return}if(!Array.isArray(data)){alert('Invalid backup file');return}const existing=new Set(R.map(r=>r.id));const merged=data.filter(r=>r&&r.id&&!existing.has(r.id));R=R.concat(merged);sd();rd();alert('Imported '+merged.length+' reimbursement(s)')};rd2.readAsText(f);e.target.value=''});
+
+let ptrStartY=null,ptrPulling=false;
+const PTR_THRESHOLD=70,PTR_MAX=100;
+function ptrTop(){return(document.scrollingElement||document.documentElement).scrollTop}
+document.addEventListener('touchstart',function(e){if(ptrTop()>0)return;ptrStartY=e.touches[0].clientY;ptrPulling=true},{passive:true});
+document.addEventListener('touchmove',function(e){if(!ptrPulling||ptrStartY==null)return;const dy=e.touches[0].clientY-ptrStartY;if(dy<=0||ptrTop()>0){ptrPulling=false;return}e.preventDefault();const dist=Math.min(dy*0.5,PTR_MAX);const el=document.getElementById('ptr');el.classList.add('pulling');el.style.transform='translateY('+(dist-60)+'px)';el.classList.toggle('ready',dist>=PTR_THRESHOLD);el.querySelector('.ptr-label').textContent=dist>=PTR_THRESHOLD?'Release to refresh':'Pull to refresh'},{passive:false});
+document.addEventListener('touchend',function(){if(!ptrPulling)return;ptrPulling=false;const el=document.getElementById('ptr');el.classList.remove('pulling');const ready=el.classList.contains('ready');el.classList.remove('ready');if(ready){ptrRefresh()}else{el.style.transform='translateY(-60px)'}ptrStartY=null});
+function ptrRefresh(){const el=document.getElementById('ptr');el.classList.add('loading');el.style.transform='translateY(0px)';el.querySelector('.ptr-label').textContent='Refreshing…';setTimeout(function(){ld();const active=document.querySelector('.v.act');const id=active?active.id.replace('v',''):'d';if(id==='d')rd();else if(id==='e')re();else if(id==='p')rp();el.classList.remove('loading');el.style.transform='translateY(-60px)';el.querySelector('.ptr-label').textContent='Pull to refresh'},600)}
 
 ld();rd();
 </script>
