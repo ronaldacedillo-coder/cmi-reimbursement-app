@@ -72,7 +72,7 @@ textarea{min-height:80px;resize:vertical}
 .sx{border-top:1px solid #000;padding-top:8px;font-size:12px}
 .sl{border-bottom:1px solid #000;height:30px;margin-bottom:4px;position:relative}
 .em{position:absolute;right:0;top:4px;font-size:11px;font-style:italic;color:#333}
-@media print{body *{visibility:hidden}#pv,#pv *{visibility:visible}#pv{position:absolute;left:0;top:0;width:100%}.np{display:none!important}}
+@media print{body *{visibility:hidden}#pv,#pv *,#pvm,#pvm *{visibility:visible}#pv{position:absolute;left:0;top:0;width:100%}#pvm{position:absolute;left:0;top:0;width:100%}.np{display:none!important}.pgbreak{page-break-after:always;break-after:page}}
 .ptr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 0;background:var(--bg);color:var(--t2);font-size:13px;font-weight:500;transform:translateY(-60px);transition:transform .25s ease;z-index:200}
 .ptr.pulling{transition:none}
 .ptr-ic{width:18px;height:18px;transition:transform .2s ease}
@@ -135,7 +135,10 @@ textarea{min-height:80px;resize:vertical}
 </div>
 <button class="btn btn-p" onclick="pt()">Print / Save as PDF</button>
 <p style="font-size:13px;color:var(--t2);margin-top:8px">Opens iOS share sheet. Choose "Save to Files" or "Print → Save as PDF".</p>
-</div></div></div>
+</div></div>
+<div class="c" style="margin-top:12px"><h2 style="font-size:16px;margin-top:0">Print multiple (2 per page)</h2><p style="font-size:13px;color:var(--t2);margin-top:4px">Check the invoices to include — combines them into one PDF, two Request for Representation forms per page. Uses each invoice's saved approval marks.</p><div id="pmList"></div>
+<button class="btn btn-p" onclick="genMulti()" style="margin-top:12px">Generate combined PDF</button>
+</div></div>
 
 <div id="pv" class="hid"><button class="btn btn-p np" onclick="cpv()" style="max-width:800px;margin:0 auto 12px;display:block">Done — back to app</button><div class="pt">
 <h2>Request for Representation</h2>
@@ -148,10 +151,12 @@ textarea{min-height:80px;resize:vertical}
 <div class="pf"><div class="pl">Justification :</div><div class="pv" id="pj2" style="min-height:80px"></div></div>
 <div class="pr"><div style="flex:1;display:flex"><span class="pl">Requested By :</span><span class="pv" id="pr2">Ronald Acedillo</span></div><div style="flex:1;display:flex;padding-left:20px"><span class="pl">Date:</span><span class="pv" id="pd"></span></div></div>
 <div style="margin-top:40px"><div class="pl" style="margin-bottom:16px">Approved By :</div>
-<div class="sg"><div><div class="sl"><span id="pm1" class="em hid">with Email Approval</span></div><div class="sx">(Amount 1k-3k)<br>BU Head / DFD</div></div>
-<div><div class="sl"><span id="pm2" class="em hid">with Email Approval</span></div><div class="sx">(above 3k)<br>Finance Head</div></div></div>
+<div class="sg"><div><div class="sl"><span id="pm1" class="em hid">with Email Approval</span></div><div class="sx">(Amount 1k-3k)<br>BU Head / DFD<br>Joecel Jones Anico</div></div>
+<div><div class="sl"><span id="pm2" class="em hid">with Email Approval</span></div><div class="sx">(above 3k)<br>Finance Head<br>Jonalaine Gomez</div></div></div>
 <div style="margin-top:20px"><div class="sl" style="max-width:50%"></div><div class="sx">(above 5k) BPO Legal — approved via portal</div></div>
 </div></div></div>
+
+<div id="pvm" class="hid"></div>
 
 <div class="bn np">
 <div class="ni act" onclick="sv('d')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</div>
@@ -187,13 +192,31 @@ function ge(){const t=document.getElementById('er').value||'[Name]';const c=Arra
 function gf(){const s=document.querySelector('#fl input[name="fs"]:checked');if(!s){alert('Select one invoice');return}const r=R.find(x=>x.id===s.dataset.id);if(!r)return;const b='Dear [Finance Head name],\n\nThe HVAC Director (BU Head / DFD) has approved the attached Representation request (see email thread below).\n\nInvoice '+r.num+'\nAmount: '+fp(r.amount)+'\nDate: '+(r.date?new Date(r.date+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'')+'\nJustification: '+(r.just||'')+'\nHVAC Director Approval: [Attach screenshot or forward prior email]\n\nPlease reply to this email with your approval for the above amount.\n\nThanks,\nRonald Acedillo';document.getElementById('ft').textContent=b;document.getElementById('fo').classList.remove('hid')}
 function cp(id){const t=document.getElementById(id).textContent;const done=()=>alert('Copied');const fail=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');done()}catch(e){alert('Copy failed — select the text manually')}document.body.removeChild(ta)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(fail)}else{fail()}}
 
-function rp(){const s=document.getElementById('ps');const p=R.filter(r=>!r.filed);s.innerHTML='<option value="">-- Choose --</option>'+p.map(r=>`<option value="${r.id}">Invoice ${r.num} — ${fp(r.amount)}</option>`).join('');document.getElementById('pf').classList.add('hid')}
+function rp(){const s=document.getElementById('ps');const p=R.filter(r=>!r.filed);s.innerHTML='<option value="">-- Choose --</option>'+p.map(r=>`<option value="${r.id}">Invoice ${r.num} — ${fp(r.amount)}</option>`).join('');document.getElementById('pf').classList.add('hid');const pm=document.getElementById('pmList');pm.innerHTML=p.length?p.map(r=>`<div class="cb" style="border:none;padding:6px 0"><input type="checkbox" id="pmb_${r.id}" data-id="${r.id}"><label style="margin:0;color:var(--text);font-size:14px">Invoice ${esc(r.num)} — ${esc(r.company)} · ${fp(r.amount)}</label></div>`).join(''):'<div style="color:var(--t2);font-size:14px">No pending reimbursements.</div>'}
 let CPI=null;
 function lp(){const id=document.getElementById('ps').value;if(!id){document.getElementById('pf').classList.add('hid');return}CPI=id;const r=R.find(x=>x.id===id);if(!r)return;const a=parseFloat(r.amount)||0;document.getElementById('pb').checked=r.bu||false;document.getElementById('pfn').checked=r.fn||false;document.getElementById('pfs').style.opacity=a>3000?'1':'0.45';document.getElementById('pls').style.opacity=a>5000?'1':'0.45';document.getElementById('pf').classList.remove('hid');up()}
 function up(){if(!CPI)return;const r=R.find(x=>x.id===CPI);if(!r)return;document.getElementById('pc').textContent=r.company||'';document.getElementById('pj').textContent=r.project||'';document.getElementById('pv2').textContent=r.projVal||'';document.getElementById('pt2').textContent=r.type||'';document.getElementById('pa').textContent=fp(r.amount);document.getElementById('pj2').textContent=r.just||'';document.getElementById('pd').textContent=r.fileDate?new Date(r.fileDate+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';document.getElementById('pm1').classList.toggle('hid',!document.getElementById('pb').checked);document.getElementById('pm2').classList.toggle('hid',!document.getElementById('pfn').checked)}
 function cpv(){document.getElementById('pv').classList.add('hid')}
 function pt(){if(!CPI)return;const r=R.find(x=>x.id===CPI);if(!r)return;r.bu=document.getElementById('pb').checked;r.fn=document.getElementById('pfn').checked;sd();document.getElementById('pv').classList.remove('hid');setTimeout(()=>window.print(),300)}
-window.addEventListener('afterprint',cpv);
+window.addEventListener('afterprint',function(){cpv();cpvm()});
+
+function ptBlock(r){const a=parseFloat(r.amount)||0;const dateStr=r.fileDate?new Date(r.fileDate+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';return`<div class="pt">
+<h2>Request for Representation</h2>
+<div class="pr"><div style="flex:1;display:flex"><span class="pl">Name :</span><span class="pv">Ronald E. Acedillo</span></div><div style="flex:1;display:flex;padding-left:20px"><span class="pl">Position :</span><span class="pv">Manager - Commercial Applied</span></div></div>
+<div class="pr"><span class="pl">Company Name :</span><span class="pv">${esc(r.company)}</span></div>
+<div class="pr"><span class="pl">Project Name :</span><span class="pv">${esc(r.project)}</span></div>
+<div class="pr"><span class="pl">Project Value :</span><span class="pv">${esc(r.projVal)}</span></div>
+<div class="pf"><div class="pl">Type of Representation :</div><div class="pv" style="min-height:30px">${esc(r.type)}</div></div>
+<div class="pr"><span class="pl">Estimated Amount :</span><span class="pv">${fp(a)}</span></div>
+<div class="pf"><div class="pl">Justification :</div><div class="pv" style="min-height:80px">${esc(r.just)}</div></div>
+<div class="pr"><div style="flex:1;display:flex"><span class="pl">Requested By :</span><span class="pv">Ronald Acedillo</span></div><div style="flex:1;display:flex;padding-left:20px"><span class="pl">Date:</span><span class="pv">${dateStr}</span></div></div>
+<div style="margin-top:40px"><div class="pl" style="margin-bottom:16px">Approved By :</div>
+<div class="sg"><div><div class="sl">${r.bu?'<span class="em">with Email Approval</span>':''}</div><div class="sx">(Amount 1k-3k)<br>BU Head / DFD<br>Joecel Jones Anico</div></div>
+<div><div class="sl">${r.fn?'<span class="em">with Email Approval</span>':''}</div><div class="sx">(above 3k)<br>Finance Head<br>Jonalaine Gomez</div></div></div>
+<div style="margin-top:20px"><div class="sl" style="max-width:50%"></div><div class="sx">(above 5k) BPO Legal — approved via portal</div></div>
+</div></div>`}
+function cpvm(){document.getElementById('pvm').classList.add('hid')}
+function genMulti(){const ids=Array.from(document.querySelectorAll('#pmList input:checked')).map(cb=>cb.dataset.id);if(!ids.length){alert('Select at least one invoice');return}const items=ids.map(id=>R.find(r=>r.id===id)).filter(Boolean);let html='<button class="btn btn-p np" onclick="cpvm()" style="max-width:800px;margin:0 auto 12px;display:block">Done — back to app</button>';items.forEach((r,i)=>{html+=ptBlock(r);if((i+1)%2===0&&i!==items.length-1)html+='<div class="pgbreak"></div>'});document.getElementById('pvm').innerHTML=html;document.getElementById('pvm').classList.remove('hid');setTimeout(()=>window.print(),300)}
 
 function exp(){const blob=new Blob([JSON.stringify(R,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cmi_reimbursements_'+ts()+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),1000)}
 document.getElementById('imp').addEventListener('change',function(e){const f=e.target.files[0];if(!f)return;const rd2=new FileReader();rd2.onload=function(ev){let data;try{data=JSON.parse(ev.target.result)}catch(err){alert('Invalid backup file');return}if(!Array.isArray(data)){alert('Invalid backup file');return}const existing=new Set(R.map(r=>r.id));const merged=data.filter(r=>r&&r.id&&!existing.has(r.id));R=R.concat(merged);sd();rd();alert('Imported '+merged.length+' reimbursement(s)')};rd2.readAsText(f);e.target.value=''});
