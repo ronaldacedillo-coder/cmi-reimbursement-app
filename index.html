@@ -92,8 +92,8 @@ textarea{min-height:80px;resize:vertical}
 <input type="file" id="imp" accept="application/json" style="display:none">
 <div id="dl"></div></div>
 <div id="vn" class="v"><h1>New Expense</h1><div class="c">
-<input type="file" id="ci" accept="image/*" capture="environment" style="display:none">
-<input type="file" id="ci2" accept="image/*" style="display:none">
+<input type="file" id="ci" accept="image/*,.heic,.heif" capture="environment" style="display:none">
+<input type="file" id="ci2" accept="image/*,.heic,.heif" style="display:none">
 <div class="cam" onclick="document.getElementById('ci').click()">
 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Tap to capture invoice</div>
 <button type="button" class="btn btn-s" onclick="document.getElementById('ci2').click()" style="margin-bottom:16px;margin-top:-8px">Choose from Photos</button>
@@ -174,7 +174,10 @@ function ta(id,f,v){const r=R.find(x=>x.id===id);if(r){r[f]=v;sd()}}
 
 function se(){const r={id:gid(),num:document.getElementById('f1').value,date:document.getElementById('f2').value,fileDate:document.getElementById('f12').value,amount:document.getElementById('f3').value,company:document.getElementById('f4').value,just:document.getElementById('f5').value,ext:document.getElementById('f6').value,cmi:document.getElementById('f7').value,project:document.getElementById('f8').value,projVal:document.getElementById('f10').value,type:document.getElementById('f9').value,photo:CP,bu:false,fn:false,lg:false,filed:false};if(!r.num||!r.amount){alert('Enter invoice number and amount');return}R.push(r);sd();['f1','f3','f4','f5','f6','f7','f8','f9','f10'].forEach(id=>document.getElementById(id).value='');document.getElementById('pp').classList.add('hid');document.getElementById('pp').src='';CP=null;document.getElementById('f2').value=ts();document.getElementById('f12').value=ts();sv('d')}
 
-function handlePhoto(f){if(!f)return;const R2=new FileReader();R2.onload=function(ev){const i=new Image();i.onload=function(){const c=document.createElement('canvas'),m=1600,s=Math.min(1,m/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);CP=c.toDataURL('image/jpeg',0.85);document.getElementById('pp').src=CP;document.getElementById('pp').classList.remove('hid')};i.src=ev.target.result};R2.readAsDataURL(f)}
+function drawToCanvas(src){const c=document.createElement('canvas'),m=1600,s=Math.min(1,m/src.width);c.width=src.width*s;c.height=(src.height||src.width)*s;c.getContext('2d').drawImage(src,0,0,c.width,c.height);CP=c.toDataURL('image/jpeg',0.85);document.getElementById('pp').src=CP;document.getElementById('pp').classList.remove('hid')}
+function photoFail(f){const isHeic=/heic|heif/i.test(f.type)||/\.(heic|heif)$/i.test(f.name||'');if(isHeic){alert('This browser can\'t read HEIC/HEIF photos (this is a known limitation of Chrome and Firefox on desktop — Safari and iPhone handle it automatically). Please convert it to JPEG first — on Mac, open it in Preview and use File > Export, or on iPhone, re-select it from Photos where it usually converts automatically — then try again.')}else{alert('Could not read this photo. Try a different file (JPEG or PNG work best).')}}
+function handlePhoto(f){if(!f)return;if(window.createImageBitmap){createImageBitmap(f).then(function(bmp){drawToCanvas(bmp)}).catch(function(){handlePhotoViaImg(f)})}else{handlePhotoViaImg(f)}}
+function handlePhotoViaImg(f){const R2=new FileReader();R2.onload=function(ev){const i=new Image();i.onload=function(){drawToCanvas(i)};i.onerror=function(){photoFail(f)};i.src=ev.target.result};R2.onerror=function(){photoFail(f)};R2.readAsDataURL(f)}
 document.getElementById('ci').addEventListener('change',function(e){handlePhoto(e.target.files[0]);e.target.value=''});
 document.getElementById('ci2').addEventListener('change',function(e){handlePhoto(e.target.files[0]);e.target.value=''});
 document.getElementById('f2').value=ts();
